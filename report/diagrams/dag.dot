@@ -1,0 +1,38 @@
+digraph dag {
+    rankdir=LR;
+    graph [fontname="Arial", fontsize=11, nodesep=0.3, ranksep=0.5, pad=0.2, bgcolor="white"];
+    node [fontname="Arial", fontsize=10, fontcolor="#191919", color="#999999"];
+    edge [color="#666666", arrowsize=0.7];
+
+    node [shape=box, style="rounded,filled", fillcolor="#fde7da"];
+    j01 [label="01_parse_pgn"];
+    j02 [label="02_benchmark"];
+    j03 [label="03_build_features"];
+    j04 [label="04_train"];
+    j05 [label="05_predict"];
+    j06 [label="06_aggregates"];
+
+    node [shape=note, style="filled", fillcolor="#e3effd"];
+    pgn [label="staging/pgn\n*.pgn.gz"];
+    games [label="curated/games"];
+    moves [label="curated/moves"];
+    feats [label="features"];
+    models [label="models/logreg,\nmodels/gbt"];
+    bench [label="reports/\nbenchmark.json"];
+    metrics [label="reports/metrics.json,\npredictions"];
+    aggr [label="reports/aggregates\n(CSV для DataLens)"];
+    demo [label="новые партии\n.pgn"];
+    scored [label="риск зевка\nпо ходам"];
+
+    pgn -> j01 -> games;
+    j01 -> moves;
+    moves -> j02 -> bench;
+    moves -> j03 -> feats;
+    feats -> j04;
+    j04 -> models;
+    j04 -> metrics;
+    games -> j06;
+    feats -> j06 -> aggr;
+    demo -> j05;
+    models -> j05 -> scored;
+}

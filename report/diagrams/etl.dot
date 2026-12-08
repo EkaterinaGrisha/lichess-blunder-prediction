@@ -1,0 +1,26 @@
+digraph etl {
+    rankdir=LR;
+    graph [fontname="Arial", fontsize=11, nodesep=0.25, ranksep=0.35, pad=0.2, bgcolor="white"];
+    node [fontname="Arial", fontsize=10, shape=box, style="rounded,filled", color="#999999", fontcolor="#191919"];
+    edge [fontname="Arial", fontsize=9, color="#666666", fontcolor="#666666", arrowsize=0.7];
+
+    src [label="Lichess\n.pgn.zst, 30,9 ГБ", fillcolor="#efefef"];
+    vm [label="Compute Cloud, ВМ\nzstd -t, нарезка\nпо 500 тыс. партий", fillcolor="#efefef"];
+    raw [label="Object Storage\nraw/ .pgn.zst", fillcolor="#e3effd"];
+    staging [label="Object Storage\nstaging/pgn/ .pgn.gz", fillcolor="#e3effd"];
+    parse [label="Data Proc, Spark\n01 разбор PGN", fillcolor="#fde7da"];
+    curated [label="Object Storage\ncurated/ games, moves\nParquet zstd", fillcolor="#e3effd"];
+    feat [label="Data Proc, Spark\n03 признаки", fillcolor="#fde7da"];
+    features [label="Object Storage\nfeatures/\nParquet zstd", fillcolor="#e3effd"];
+    train [label="Data Proc, Spark MLlib\n04 обучение\n06 агрегаты", fillcolor="#fde7da"];
+    models [label="Object Storage\nmodels/, reports/", fillcolor="#e3effd"];
+    ds [label="DataSphere\nноутбуки", fillcolor="#d9f4ee"];
+    dl [label="DataLens\nдашборд", fillcolor="#fdf0d2"];
+
+    src -> vm -> staging -> parse -> curated -> feat -> features -> train -> models;
+    vm -> raw;
+    models -> ds;
+    models -> dl;
+    {rank=same; raw; staging}
+    {rank=same; ds; dl}
+}

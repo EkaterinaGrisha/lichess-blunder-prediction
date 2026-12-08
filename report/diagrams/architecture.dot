@@ -1,0 +1,44 @@
+digraph architecture {
+    rankdir=LR;
+    graph [fontname="Arial", fontsize=11, nodesep=0.35, ranksep=0.6, pad=0.2, bgcolor="white"];
+    node [fontname="Arial", fontsize=10, shape=box, style="rounded,filled", color="#999999", fillcolor="white", fontcolor="#191919", penwidth=1];
+    edge [fontname="Arial", fontsize=9, color="#666666", fontcolor="#666666", arrowsize=0.7];
+
+    lichess [label="database.lichess.org\nPGN + zstd, 30,9 ГБ", fillcolor="#efefef"];
+    laptop [label="Ноутбук\nyc CLI: создание ресурсов,\nзапуск задач", fillcolor="#efefef"];
+
+    subgraph cluster_compute {
+        label="Compute Cloud"; style="rounded"; color="#bbbbbb"; fontcolor="#666666";
+        vm [label="ВМ lichess-ingest\n4 vCPU, 8 ГБ, диск 150 ГБ\nwget, zstd, awk, pigz", fillcolor="#efefef"];
+    }
+
+    subgraph cluster_storage {
+        label="Object Storage, бакет lichess-<фамилия>"; style="rounded"; color="#84b9f3"; fontcolor="#1b64be";
+        raw [label="raw/\n.pgn.zst", fillcolor="#e3effd"];
+        staging [label="staging/pgn/\n~190 файлов .pgn.gz", fillcolor="#e3effd"];
+        curated [label="curated/\ngames, moves (Parquet)", fillcolor="#e3effd"];
+        features [label="features/\n(Parquet)", fillcolor="#e3effd"];
+        models [label="models/, reports/\nмодели, метрики, агрегаты", fillcolor="#e3effd"];
+    }
+
+    subgraph cluster_dataproc {
+        label="Data Proc, кластер lichess"; style="rounded"; color="#f4a37a"; fontcolor="#c0501a";
+        master [label="Мастер s3-c4-m16\nYARN ResourceManager,\nSpark driver, Livy", fillcolor="#fde7da"];
+        data [label="3 узла данных s3-c8-m32\nHDFS DataNode, YARN NodeManager,\nSpark executors", fillcolor="#fde7da"];
+        master -> data [arrowhead=none, style=dashed, label="YARN"];
+    }
+
+    datasphere [label="DataSphere\nноутбуки, SparkSession\nчерез Livy", fillcolor="#d9f4ee"];
+    datalens [label="DataLens\nдашборд", fillcolor="#fdf0d2"];
+
+    lichess -> vm [label="скачивание"];
+    vm -> raw;
+    vm -> staging [label="нарезка"];
+    laptop -> master [label="yc dataproc job"];
+    staging -> data [label="s3a://"];
+    data -> curated;
+    data -> features;
+    data -> models;
+    datasphere -> master [label="Livy"];
+    models -> datalens [label="CSV"];
+}

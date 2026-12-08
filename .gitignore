@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+.env
+authorized_key.json
+*.pem
+data/
+*.pgn
+*.pgn.zst
+*.pgn.gz
+*.parquet
+report/node_modules/
+report/package-lock.json
+report/*.docx
